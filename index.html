@@ -191,9 +191,18 @@ tr:hover td{background:var(--s2);}
   <div class="lb">
     <div class="ll">Urban Group</div>
     <div class="ls">Portfolio inmobiliario</div>
-    <button class="lu" onclick="login('Maxi Franco','MF','Socio')"><div class="lun">Maxi Franco</div><div class="lur">Socio · acceso completo</div></button>
-    <button class="lu" onclick="login('Tomi Slauscius','TS','Socio')"><div class="lun">Tomi Slauscius</div><div class="lur">Socio · acceso completo</div></button>
-    <button class="lu" onclick="login('Lucía','LC','Contadora')"><div class="lun">Lucía</div><div class="lur">Contadora · acceso completo</div></button>
+    <button class="lu" onclick="pedirClave('Maxi Franco','MF','Socio')"><div class="lun">Maxi Franco</div><div class="lur">Socio</div></button>
+    <button class="lu" onclick="pedirClave('Tomi Slauscius','TS','Socio')"><div class="lun">Tomi Slauscius</div><div class="lur">Socio</div></button>
+    <button class="lu" onclick="pedirClave('Lucía','LC','Contadora')"><div class="lun">Lucía</div><div class="lur">Contadora</div></button>
+    <div id="login-pin" style="display:none;margin-top:16px;text-align:center;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;" id="login-pin-label">Ingresá el PIN</div>
+      <input type="password" id="login-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="····" style="font-size:24px;text-align:center;width:120px;padding:10px;border:1px solid var(--border);border-radius:var(--r);letter-spacing:8px;font-family:monospace;">
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
+        <button class="btn" onclick="cancelarPin()">Cancelar</button>
+        <button class="btn btnp" onclick="verificarPin()">Entrar</button>
+      </div>
+      <div id="login-pin-error" style="color:var(--red);font-size:12px;margin-top:8px;display:none;">PIN incorrecto</div>
+    </div>
   </div>
 </div>
 
@@ -809,6 +818,36 @@ setTimeout(function(){
 var sel=$$("pago-proyecto");
 if(sel&&_fichaProyectoNombre){for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===_fichaProyectoNombre){sel.value=_fichaProyectoNombre;sugerirCuota();break;}}}
 },150);
+}
+var _PINS={'Maxi Franco':'0000','Lucía':'0000','Tomi Slauscius':'1234'};
+var _pendLogin=null;
+function pedirClave(nombre,ini,rol){
+  _pendLogin={nombre:nombre,ini:ini,rol:rol};
+  document.querySelectorAll('.lu').forEach(function(b){b.style.display='none';});
+  $$('login-pin').style.display='block';
+  $$('login-pin-label').textContent=nombre+' — Ingresá el PIN';
+  $$('login-pin-input').value='';
+  $$('login-pin-error').style.display='none';
+  setTimeout(function(){$$('login-pin-input').focus();},100);
+  $$('login-pin-input').onkeydown=function(e){if(e.key==='Enter')verificarPin();};
+}
+function cancelarPin(){
+  _pendLogin=null;
+  $$('login-pin').style.display='none';
+  document.querySelectorAll('.lu').forEach(function(b){b.style.display='';});
+}
+function verificarPin(){
+  var pin=$$('login-pin-input').value;
+  if(!_pendLogin) return;
+  if(pin===_PINS[_pendLogin.nombre]){
+    $$('login-pin-error').style.display='none';
+    login(_pendLogin.nombre,_pendLogin.ini,_pendLogin.rol);
+    _pendLogin=null;
+  } else {
+    $$('login-pin-error').style.display='block';
+    $$('login-pin-input').value='';
+    $$('login-pin-input').focus();
+  }
 }
 async function login(nombre,ini,rol){
   USUARIO = nombre;
